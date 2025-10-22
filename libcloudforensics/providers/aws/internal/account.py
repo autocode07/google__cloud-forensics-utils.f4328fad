@@ -79,29 +79,6 @@ class AWSAccount:
     return boto3.session.Session(profile_name=self.aws_profile).client(
         service_name=service, region_name=self.default_region)
 
-  def ResourceApi(self,
-                  service: str,
-                  # pylint: disable=line-too-long
-                  region: Optional[str] = None) -> 'boto3.resources.factory.ec2.ServiceResource':  # type: ignore
-    # pylint: enable=line-too-long
-    """Create an AWS resource object.
-
-    Args:
-      service (str): The AWS service to use.
-      region (str): Optional. The region in which to create new resources. If
-          none provided, the default_region associated to the AWSAccount
-          object will be used.
-
-    Returns:
-      boto3.resources.factory.ec2.ServiceResource: An AWS EC2 resource object.
-    """
-
-    if region:
-      return boto3.session.Session(profile_name=self.aws_profile).resource(
-          service_name=service, region_name=region)
-    return boto3.session.Session(profile_name=self.aws_profile).resource(
-        service_name=service, region_name=self.default_region)
-
   def ListInstances(
       self,
       region: Optional[str] = None,
@@ -343,30 +320,6 @@ class AWSAccount:
       return self.GetVolumesByName(volume_name, region=region)
 
     return [self.GetVolumeById(volume_id, region=region)]
-
-  def GetVolumesByName(self,
-                       volume_name: str,
-                       region: Optional[str] = None) -> List[ebs.AWSVolume]:
-    """Get all volumes from an AWS account with matching name tag.
-
-    Args:
-      volume_name (str): The volume name tag.
-      region (str): Optional. The region to look the volume in.
-          If none provided, the default_region associated to the AWSAccount
-          object will be used.
-
-    Returns:
-      List[AWSVolume]: A list of EC2 Volume objects. If no volume with
-          matching name tag is found, the method returns an empty list.
-    """
-
-    matching_volumes = []
-    volumes = self.ListVolumes(region=region)
-    for volume_id in volumes:
-      volume = volumes[volume_id]
-      if volume.name == volume_name:
-        matching_volumes.append(volume)
-    return matching_volumes
 
   def GetVolumeById(self,
                     volume_id: str,
