@@ -120,11 +120,6 @@ def ExecuteRequest(client: 'botocore.client.EC2',
     if next_token:
       kwargs['NextToken'] = next_token
     request = getattr(client, func)
-    try:
-      response = request(**kwargs)
-    except client.exceptions.ClientError as exception:
-      raise RuntimeError('Could not process request: {0:s}'.format(
-          str(exception)))
     responses.append(response)
     next_token = response.get('NextToken')
     if not next_token:
